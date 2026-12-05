@@ -15,8 +15,7 @@ nav { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; padding: 1
 nav a { color: var(--doux); text-decoration:none; font-weight:600; letter-spacing:.04em; }
 nav a[aria-current="page"] { color: var(--texte); border-bottom: 2px solid var(--rose); }
 .logo { text-align:center; margin: 28px 0 8px; }
-.logo .neon { color: var(--rose); font-weight: 900; font-size: 34px; letter-spacing: .02em; text-shadow: 0 0 4px #FF3EA566; }
-.logo .prix { display:inline-block; background: var(--jaune); color:#131316; font-weight:900; font-size: 30px; padding: 2px 16px; border-radius: 10px 16px 16px 10px; transform: rotate(-5deg); margin-top: 4px; }
+.logo img { width: 240px; max-width: 70%; height: auto; }
 h1 { font-size: 28px; line-height:1.2; margin: 28px 0 4px; }
 h2 { font-size: 18px; margin: 0 0 6px; color: var(--texte); }
 .sous { color: var(--doux); margin: 0 0 20px; }
@@ -31,7 +30,7 @@ footer { text-align:center; color: var(--doux); font-size: 14px; padding: 8px 20
 <body>
 <nav><a href="index.html">Le jeu</a><a href="confidentialite.html">Confidentialité</a><a href="assistance.html" aria-current="page">Assistance</a></nav>
 <main>
-<div class="logo" aria-hidden="true"><div class="neon">TOUT À UN</div><div class="prix">PRIX</div></div>
+<div class="logo"><img src="logo.png" alt="Tout à un prix" width="240" height="243"></div>
 <h1>Assistance</h1>
 <p class="sous">Une question, un bug, une carte qui ne passe pas ? On te répond.</p>
 <section class="carte"><h2>Nous écrire</h2><p>Écris à <a href="mailto:toutaunprix.app.contact@gmail.com?subject=Tout%20%C3%A0%20un%20prix%20%3A%20question">toutaunprix.app.contact@gmail.com</a>. Dis-nous le modèle de ton téléphone et la version de l’app (en bas des Réglages).</p></section>
