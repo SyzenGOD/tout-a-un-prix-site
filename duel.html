@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un ami te défie · Tout à un prix</title>
+<meta name="description" content="Un ami te défie sur Tout à un prix : 10 défis, et on voit si vous avez le même prix.">
+<link rel="icon" href="icon.png">
+<style>
+:root { color-scheme: dark; --fond:#1A1B1F; --carte:#24252B; --bord:#40414A; --texte:#F7F5FA; --doux:#B3B1BD; --rose:#FF7AB8; --jaune:#FFE14D; --vert:#3EE0A0; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--fond); color:var(--texte); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; }
+nav { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; padding: 18px 20px 0; }
+nav a { color: var(--doux); text-decoration:none; font-weight:600; letter-spacing:.04em; }
+nav a[aria-current="page"] { color: var(--texte); border-bottom: 2px solid var(--rose); }
+.logo { text-align:center; margin: 28px 0 8px; }
+.logo img { width: 240px; max-width: 70%; height: auto; }
+.code { font-size: 44px; font-weight: 900; letter-spacing: .18em; color: var(--jaune); text-align:center; margin: 8px 0; }
+h1 { font-size: 28px; line-height:1.2; margin: 28px 0 4px; }
+h2 { font-size: 18px; margin: 0 0 6px; color: var(--texte); }
+.sous { color: var(--doux); margin: 0 0 20px; }
+.carte { background: var(--carte); border: 1.5px solid var(--bord); border-radius: 20px; padding: 18px 20px; margin: 14px 0; }
+.carte p { margin: 6px 0; color: var(--doux); }
+.carte p strong { color: var(--texte); }
+a { color: var(--rose); }
+.bouton { display:inline-block; background: var(--jaune); color:#131316; font-weight:800; text-decoration:none; padding: 12px 22px; border-radius: 22px; margin-top: 8px; }
+footer { text-align:center; color: var(--doux); font-size: 14px; padding: 8px 20px 32px; }
+</style>
+</head>
+<body>
+<nav><a href="index.html">Le jeu</a><a href="confidentialite.html">Confidentialité</a><a href="assistance.html">Assistance</a></nav>
+<main>
+<div class="logo"><img src="logo.png" alt="Tout à un prix" width="240" height="243"></div>
+<h1>Un ami te défie !</h1>
+<p class="sous">10 défis, les mêmes pour vous deux. Avez-vous le même prix ?</p>
+<section class="carte">
+<h2>Le code du duel</h2>
+<p class="code" id="code">······</p>
+<p><a class="bouton" id="ouvrir" href="toutaunprix://duel">Ouvrir dans l’app</a></p>
+</section>
+<section class="carte"><h2>Tu n’as pas encore l’app ?</h2><p>Installe Tout à un prix, puis touche « Défier un ami » sur l’accueil et entre le code ci-dessus dans « J’ai reçu un code ».</p></section>
+</main>
+<footer>Tout à un prix, publié par Morgan Jamain · <a href="mailto:toutaunprix.app.contact@gmail.com">toutaunprix.app.contact@gmail.com</a></footer>
+<script>
+(function () {
+  var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase();
+  if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(c)) return;
+  document.getElementById('code').textContent = c;
+  var lien = 'toutaunprix://duel/' + c;
+  document.getElementById('ouvrir').setAttribute('href', lien);
+  location.href = lien;
+})();
+</script>
+</body>
+</html>
