@@ -28,6 +28,31 @@
     sommaire.forEach((a) => actif.observe($(a.hash)));
   }
 
+  // ——— La langue choisie dans le menu est retenue ———
+  $$('[data-langue]').forEach((a) =>
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('langue', a.dataset.langue);
+      } catch {}
+      if (location.search) a.href = a.getAttribute('href') + location.search;
+    }),
+  );
+  const menu = $('.langues');
+  if (menu) addEventListener('click', (e) => menu.contains(e.target) || (menu.open = false));
+  if (menu) addEventListener('scroll', () => (menu.open = false), { passive: true });
+
+  // ——— Les exemples de défis de l'accueil se succèdent ———
+  const tirage = $$('.tirage p');
+  if (tirage.length && !calme) {
+    let i = 0;
+    setInterval(() => {
+      if (scrollY > innerHeight || document.hidden) return;
+      tirage[i].className = 'parti';
+      i = (i + 1) % tirage.length;
+      tirage[i].className = 'la';
+    }, 3400);
+  }
+
   // ——— Les tubes du logo : ils grésillent, puis tiennent ———
   const lettres = $$('.enseigne [data-lettre]').map((el, i) => ({ el, debut: 350 + +el.dataset.lettre * 170, g: i * 7.3, tube: +el.dataset.tube, avant: -1 }));
   const tubes = [0, 0, 0];
@@ -83,7 +108,7 @@
       if (s.dataset.mot) {
         formes.push({ a: y - VH * 0.25, b: y + VH * 0.4, f: `=${portrait ? s.dataset.motHaut : s.dataset.mot}` });
         formes.push({ a: y + VH * 0.92, b: y + VH * 1.6, f: 'bord' });
-        paliers.push({ y: y - VH * 0.2, fin: y + VH * 0.4, v: +s.dataset.valeur });
+        paliers.push({ y: y - VH * 0.2, fin: y + VH * 0.4, v: +s.dataset.valeur, nom: s.dataset.nom });
       } else {
         formes.push({ a: y - VH * 0.2, b: y + VH * 0.5, f: 'pluie' });
       }
@@ -128,9 +153,12 @@
   // ——— Le compteur : la page a un prix qui monte ———
   const compteur = $('#compteur');
   const barreaux = $$('.echelle a');
+  const somme = compteur && new Intl.NumberFormat(compteur.dataset.locale, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' });
   let affiche = '';
+  let section = '';
   function compter(y) {
     if (!compteur) return;
+    racine.classList.toggle('descendu', y > VH * 0.5);
     let v = 0;
     let rang = 0;
     paliers.forEach((p, i) => {
@@ -144,8 +172,10 @@
     const fin = finY && y > finY - VH * 0.5;
     if (fin) ((v = 0), (rang = 0));
     const pas = v > 1e6 ? 1e4 : v > 1e5 ? 1e3 : v > 1e4 ? 100 : 1;
-    const texte = v < 0 ? 'Jamais' : `${(Math.round(v / pas) * pas).toLocaleString('fr-FR').replace(/\s/g, '\u00A0')}\u00A0€`;
-    if (texte !== affiche) compteur.textContent = affiche = texte;
+    const texte = v < 0 ? compteur.dataset.jamais : somme.format(Math.round(v / pas) * pas).replace(/\s/g, '\u00A0');
+    if (texte !== affiche) compteur.lastElementChild.textContent = affiche = texte;
+    const nom = rang ? paliers[rang - 1].nom : compteur.dataset.nom;
+    if (nom !== section) compteur.firstElementChild.textContent = section = nom;
     barreaux.forEach((b, i) => b.toggleAttribute('data-actif', i === rang));
   }
   let finY = 0;
@@ -311,7 +341,7 @@
 
   async function demarrer() {
     try {
-      await Promise.all([document.fonts.load('40px Bungee', 'JAMAIS 0€'), document.fonts.ready]);
+      await Promise.all([document.fonts.load('40px Bungee', $$('.saut').map((s) => s.dataset.mot || '').join('') + '0€'), document.fonts.ready]);
     } catch {}
     if (toile && !calme && window.creerBillets) {
       try {
@@ -378,7 +408,7 @@
   // ——— La mini-partie : cinq vraies cartes, le vrai calcul du profil ———
   const jeu = $('#jeu');
   if (jeu) {
-    const { cartes, profils, prix } = JSON.parse($('#donnees').textContent);
+    const { cartes, profils, prix, mots } = JSON.parse($('#donnees').textContent);
     const carte = $('.defi', jeu);
     const texte = $('.defi-texte', jeu);
     const tampon = $('.tampon', jeu);
@@ -403,7 +433,7 @@
       $('.bilan-phrase', jeu).textContent = p.phrase;
       $('.bilan-moyen', jeu).textContent = prix[Math.round(moyenne)];
       $('.bilan-refus', jeu).textContent = `${non} / ${reponses.length}`;
-      bilan.dataset.partage = `${p.emoji} Je suis « ${p.nom} » sur Tout à un prix. ${p.phrase} Et toi, tu as quel prix ?`;
+      bilan.dataset.partage = p.partage;
       jeu.classList.add('fini');
       bilan.hidden = false;
       bilan.focus({ preventScroll: true });
@@ -453,7 +483,7 @@
         if (navigator.share) await navigator.share(donnees);
         else {
           await navigator.clipboard.writeText(`${donnees.text} ${donnees.url}`);
-          partager.textContent = 'C’est copié';
+          partager.textContent = mots.copie;
         }
       } catch {}
     });
@@ -463,7 +493,7 @@
   // ——— La tablée : tout le monde retourne sa carte d'un coup ———
   const table = $('#table');
   if (table) {
-    const { tablees } = JSON.parse($('#donnees').textContent);
+    const { tablees, mots } = JSON.parse($('#donnees').textContent);
     const verdict = $('.verdict', table);
     const bouton = $('.reveler', table);
     const mains = $$('.main', table);
@@ -480,13 +510,13 @@
       if (table.classList.contains('ouverte')) {
         table.classList.remove('ouverte');
         verdict.textContent = '';
-        bouton.textContent = 'Tout révéler';
+        bouton.textContent = mots.reveler;
         n++;
         setTimeout(poser, calme ? 0 : 260);
       } else {
         table.classList.add('ouverte');
         verdict.textContent = tablees[n % tablees.length].verdict;
-        bouton.textContent = 'Question suivante';
+        bouton.textContent = mots.suivante;
         tirer(table, 0.18);
       }
     });
